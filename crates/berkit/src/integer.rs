@@ -22,7 +22,10 @@ const fn redundant(a: u8, b: u8) -> bool {
 ///
 /// The contents are never empty (X.690 §8.3.1) and, with more than one octet, the first octet and bit 8 of the
 /// second are neither all ones nor all zero (§8.3.2). POLICY: both rules are "shall" with no sender's option, so
-/// they bind BER as well as DER and `mode` does not change the result (see ROADMAP, policy 1).
+/// they bind BER as well as DER and `mode` does not change the result (see ROADMAP, policy 1). X.690 clauses 10 and
+/// 11 add no restriction on INTEGER or ENUMERATED beyond §8.3 (their subclauses name length forms, string forms, set
+/// components, BOOLEAN, unused bits, REAL, `GeneralString`, defaults, SET OF and the time types), so `mode` is accepted
+/// for a uniform signature and ignored; `tests/numeric.rs` checks that every input gives the same result in both.
 ///
 /// # Errors
 /// `bad_contents` for empty contents, `non_minimal_integer` (offset 0) for a redundant leading octet.

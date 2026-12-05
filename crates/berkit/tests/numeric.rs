@@ -791,3 +791,55 @@ fn real_decode_then_write_is_byte_for_byte() {
         );
     }
 }
+
+// ---------------------------------------------------------------- Mode is accepted and has no effect
+
+#[test]
+fn integer_and_enumerated_decode_identically_in_ber_and_der() {
+    // constructed. X.690 clauses 10 and 11 add no restriction on the contents of INTEGER or ENUMERATED (which share
+    // `integer::decode`, §8.4) beyond §8.3.1 and §8.3.2, and those two are "shall" with no sender's option, so
+    // `Mode` is a uniform-signature parameter only: every input must give the same result in both modes, the
+    // accepted ones and the refused ones with the same class and offset.
+    let same = |bytes: &[u8]| {
+        let (ber, der) = (integer::decode(bytes, BER), integer::decode(bytes, DER));
+        assert_eq!(ber, der, "{bytes:02X?}");
+        ber.is_ok()
+    };
+    assert!(!same(&[]));
+    let mut accepted = 0usize;
+    for a in 0..=0xFFu8 {
+        accepted += usize::from(same(&[a]));
+        for b in 0..=0xFFu8 {
+            accepted += usize::from(same(&[a, b]));
+        }
+    }
+    // 256 one-octet values and, of the 65,536 two-octet ones, all but the 256 + 256 with a redundant first octet.
+    assert_eq!(accepted, 256 + (65_536 - 256 - 256 + 2 * 128));
+    for longer in [
+        &[0x00, 0x80, 0x00][..],
+        &[0x00, 0x00, 0x80],
+        &[0xFF, 0x7F, 0xFF],
+        &[0xFF, 0xFF, 0x7F],
+        &[0x7F, 0xFF, 0xFF, 0xFF],
+        &[0x80, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00],
+        &[0x00; 17],
+    ] {
+        same(longer);
+    }
+}
+
+#[test]
+fn null_decodes_identically_in_ber_and_der() {
+    // constructed. X.690 clauses 10 and 11 add no restriction on NULL beyond §8.8.2.
+    assert_eq!(null::decode(&[], BER), null::decode(&[], DER));
+    assert_eq!(null::decode(&[], BER), Ok(()));
+    for a in 0..=0xFFu8 {
+        assert_eq!(null::decode(&[a], BER), null::decode(&[a], DER), "{a:02X}");
+        assert!(null::decode(&[a], DER).is_err());
+        assert_eq!(
+            null::decode(&[a, a], BER),
+            null::decode(&[a, a], DER),
+            "{a:02X}"
+        );
+    }
+}

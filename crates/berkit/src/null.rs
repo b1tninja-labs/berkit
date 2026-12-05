@@ -6,7 +6,8 @@ use crate::{Error, ErrorClass, Mode};
 
 /// Decode the contents octets of a NULL: they must be empty. X.690 §8.8.2.
 ///
-/// BER and DER agree, so `mode` does not change the result.
+/// BER and DER agree: X.690 clauses 10 and 11 add no restriction on NULL beyond §8.8, so `mode` is accepted for a
+/// uniform signature and ignored; `tests/numeric.rs` checks that every input gives the same result in both.
 ///
 /// # Errors
 /// `bad_contents` if any contents octet is present.
