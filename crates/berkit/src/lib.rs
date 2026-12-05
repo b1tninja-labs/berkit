@@ -27,6 +27,16 @@
 //! # Ok::<(), berkit::Error>(())
 //! ```
 
+//! # Features, MSRV and `no_std`
+//!
+//! The crate has no Cargo features, no dependencies (not even for tests) and does not allocate. It is
+//! `#![no_std]` and builds without `std` for bare-metal targets (`thumbv7em-none-eabi`, `thumbv6m-none-eabi`;
+//! a build only, see `docs/msrv.md`). The minimum supported Rust version is 1.85 (edition 2024).
+//! `unsafe` is forbidden.
+//!
+//! Where X.690 gives no receiver-side rule or sets no limit (nesting depth, length, tag number) the behaviour is a
+//! recorded POLICY, named in the doc comment of the item and listed in the repository's `ROADMAP.md`.
+
 #![no_std]
 
 // The tests may use `std`: the differential test of `tlv` reads the corpus and the real certificates, and
@@ -53,6 +63,11 @@ pub mod tlv;
 pub mod typed;
 
 pub use error::{Error, ErrorClass};
+
+// The README of the package is a doc-test too, so the example it shows keeps compiling and passing.
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeDoctests;
 
 /// Which encoding rules a function applies. X.690 §8 (BER) and §10, §11 (DER).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]

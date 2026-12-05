@@ -55,16 +55,24 @@ assert_eq!(padded.unwrap_err().class, ErrorClass::NonMinimalInteger);
 This is the doc-test in `crates/berkit/src/lib.rs`, run by `cargo test`. Mode (`Mode::Ber` or `Mode::Der`) is
 an argument of every decoding function; offsets in an `Error` count from the start of the input given.
 
+## Command line
+
+`crates/berkit-cli` builds a `berkit` binary (`cargo run -p berkit-cli -- dump file.der`): `dump` prints a BER or DER
+file as a tree, `der-check` says whether it is DER and where it is not, `oid` converts object identifiers, and `hex` and
+`unhex` are small helpers. Exit codes 0, 1 (invalid input) and 2 (usage). It depends on `berkit` by path only and is
+not published. See `docs/cli.md`.
+
 ## Layout
 
     crates/berkit/src/     the library: tag, length, tlv (framing); boolean, integer, null, real, bitstring,
                            octetstring, oid, strings, time (content); typed (schema-driven validation)
+    crates/berkit-cli/     the `berkit` command line (docs/cli.md); a tool, not part of the library
     crates/berkit/tests/   integration tests, the corpus runner, and data/real (40 real certificates)
     crates/berkit/roadmap/ per-module obligation tables, assembled into ROADMAP.md and docs/matrix.md
     corpus/                the language-neutral conformance corpus (cases, format, schema, validator)
     tools/matrix.py        generates docs/matrix.md from the ROADMAP tables
     docs/design/           the clause-cited notes each module was built from, and hazards/
-    docs/                  matrix.md, msrv.md, layout.md
+    docs/                  matrix.md, msrv.md, layout.md, cli.md, publishing.md, notes/
     ROADMAP.md             policy decisions and what is pinned, unread or open
 
 ## Gates
