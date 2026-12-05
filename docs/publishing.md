@@ -75,3 +75,7 @@ each crate and is removed in a separate commit only when that crate's turn comes
    `main`: `cargo publish -p berkit` (token the user supplies once; later releases use the trusted publisher and the `v*` tag).
 2. `berkit-cli` (last of this repository): after `berkit` is indexed, remove `publish = false` from `crates/berkit-cli/Cargo.toml`,
    commit, push, then `cargo package -p berkit-cli` and `cargo publish -p berkit-cli`.
+
+## Status
+
+Published on crates.io at 0.1.0 on 2026-12-05: berkit and berkit-cli, with a trusted publisher entry (owner b1tninja-labs, workflow `release.yml`, environment `release`). A published version cannot be replaced: a change that should be released needs a version bump first, and a `v*` tag runs `release.yml` (the owner approves it as the `release` reviewer). The detached extras stay `publish = false`.
