@@ -17,7 +17,7 @@ name = "berkit"
 path = "src/main.rs"
 
 [dependencies]
-berkit = { path = "../berkit" }
+berkit = { version = "0.1.0", path = "../berkit" }
 
 [lints]
 workspace = true

@@ -62,3 +62,16 @@ re-read the action's change log. `ci.yml` is untouched and still uses floating t
 Every sibling crate needs its own copy of the workflow with `release.yml` as the workflow filename. Members of a
 workspace publish with `cargo publish -p <member>`, leaves first. berkit is a leaf: it is published first, before
 `pemkit`, `x509kit`, `tlskit` and the rest that depend on it.
+
+## Exact commands (prepared 2026-12-05, not run)
+
+State: every `Cargo.toml` that names a sibling carries `version = "0.1.0"` beside its `path`. `publish = false` is still set on
+each crate and is removed in a separate commit only when that crate's turn comes.
+
+`cargo package -p berkit` packages and verifies today (23 files, 59.0 KiB compressed). `berkit-cli` cannot be packaged until
+`berkit` is on crates.io (`no matching package named berkit found`, by design).
+
+1. `berkit` (first): remove `publish = false` from `crates/berkit/Cargo.toml`, commit, push, then from a clean checkout of
+   `main`: `cargo publish -p berkit` (token the user supplies once; later releases use the trusted publisher and the `v*` tag).
+2. `berkit-cli` (last of this repository): after `berkit` is indexed, remove `publish = false` from `crates/berkit-cli/Cargo.toml`,
+   commit, push, then `cargo package -p berkit-cli` and `cargo publish -p berkit-cli`.
