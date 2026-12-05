@@ -237,7 +237,8 @@ pub struct ObjectIdentifier<'a> {
 impl<'a> ObjectIdentifier<'a> {
     /// Validates the contents of an OBJECT IDENTIFIER and returns the view. X.690 §8.19.2.
     ///
-    /// BER and DER are the same here. Offsets count from the start of `content`.
+    /// BER and DER are the same here: X.690 clauses 10 and 11 add no restriction on this type, so `mode` is accepted
+    /// for a uniform signature and ignored. Offsets count from the start of `content`.
     ///
     /// # Errors
     ///
@@ -290,7 +291,7 @@ pub struct RelativeOid<'a> {
 impl<'a> RelativeOid<'a> {
     /// Validates the contents of a RELATIVE-OID and returns the view. X.690 §8.20.2.
     ///
-    /// Same rules as [`ObjectIdentifier::decode`], with no packing of the first two arcs: every
+    /// `mode` is ignored (no CER/DER restriction, as for [`ObjectIdentifier::decode`]). Same rules, with no packing of the first two arcs: every
     /// sub-identifier is one arc (§8.20.3, §8.20.4).
     ///
     /// # Errors
@@ -609,6 +610,8 @@ impl<'a> OidIri<'a> {
     /// positions marked "(This position shall not be used)", which needs 10646 (`[unread]`); the NOTE there
     /// invites tolerance.
     ///
+    /// `mode` is ignored: clauses 10 and 11 add no restriction on this type.
+    ///
     /// # Errors
     ///
     /// `bad_contents` at the offset of the first violation.
@@ -656,6 +659,8 @@ impl<'a> RelativeOidIri<'a> {
     /// As [`OidIri::decode`], except the first label has no leading `/`
     /// (`FirstRelativeArcIdentifier SubsequentArcIdentifier`). §8.22.2 does not repeat the shortest-form
     /// sentence of §8.21.2 ¶2; the contents are UTF-8 all the same, so the same check applies (POLICY, derived).
+    ///
+    /// `mode` is ignored: clauses 10 and 11 add no restriction on this type.
     ///
     /// # Errors
     ///

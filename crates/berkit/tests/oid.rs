@@ -587,3 +587,50 @@ fn iri_refusals() {
         Err(EncodeError::BufferTooSmall)
     );
 }
+
+// ---- Mode is accepted and has no effect on OID types ----------------------------------------------------
+
+#[test]
+fn oid_types_decode_identically_in_ber_and_der() {
+    // constructed. X.690 clause 10 (DER) and clause 11 (CER) add no restriction on the contents of
+    // OBJECT IDENTIFIER, RELATIVE-OID, OID-IRI or RELATIVE-OID-IRI beyond §8.19.2, §8.20, §8.21.2 and
+    // §8.22.2, so Mode is a uniform-signature parameter only. Every input must give the same result in both.
+    let binary: &[&[u8]] = &[
+        &[],
+        &[0x2A],
+        &[0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D],
+        &[0x80, 0x01],
+        &[0x2A, 0x80, 0x01],
+        &[0x2A, 0x81, 0x80, 0x01],
+        &[0x2A, 0x81],
+        &[0xFF],
+        &[0x88, 0x37, 0x03],
+    ];
+    for c in binary {
+        assert_eq!(
+            ObjectIdentifier::decode(c, Mode::Ber),
+            ObjectIdentifier::decode(c, Mode::Der)
+        );
+        assert_eq!(
+            RelativeOid::decode(c, Mode::Ber),
+            RelativeOid::decode(c, Mode::Der)
+        );
+    }
+    let text: &[&[u8]] = &[
+        b"",
+        b"/",
+        b"/ISO/Registration-Authority",
+        b"/1/2",
+        b"/01",
+        b"a//b",
+        b"a/b",
+        &[0xC0, 0xAF],
+    ];
+    for c in text {
+        assert_eq!(OidIri::decode(c, Mode::Ber), OidIri::decode(c, Mode::Der));
+        assert_eq!(
+            RelativeOidIri::decode(c, Mode::Ber),
+            RelativeOidIri::decode(c, Mode::Der)
+        );
+    }
+}
